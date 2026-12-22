@@ -83,6 +83,7 @@ struct ChromeAdapter: BrowserAdapter {
     private func parseTabs(from descriptor: NSAppleEventDescriptor) -> [OpenTab] {
         var tabs: [OpenTab] = []
         let numberOfItems = descriptor.numberOfItems
+        guard numberOfItems > 0 else { return tabs } // e.g. browser running with no windows
         
         for i in 1...numberOfItems {
             guard let item = descriptor.atIndex(i) else { continue }

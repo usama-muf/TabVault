@@ -22,6 +22,8 @@ targets:
       path: TabVault/TabVault.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.temporary-exception.files.home-relative-path.read-write:
+          - /Desktop/
         com.apple.security.automation.apple-events: true
         com.apple.security.temporary-exception.apple-events:
           - com.apple.Safari

@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem!
     var popover: NSPopover!
+    private var appearanceObservation: NSKeyValueObservation?
     
     static func main() {
         let app = NSApplication.shared
@@ -27,9 +28,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let contentView = MenuBarContentView()
         
         popover = NSPopover()
-        popover.contentSize = NSSize(width: 450, height: 450)
+        popover.contentSize = MenuBarContentView.size
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: contentView)
+        let hostingController = NSHostingController(rootView: contentView)
+        hostingController.view.addSubview(PopoverBackgroundView())
+        popover.contentViewController = hostingController
+        appearanceObservation = popover.followSystemAppearance()
         
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {

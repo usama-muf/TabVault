@@ -5,24 +5,40 @@ class DatabaseManager {
     static let shared = DatabaseManager()
     let dbPool: DatabasePool
 
-    private init() {
+    private convenience init() {
         do {
             let fileManager = FileManager.default
             let appSupportURL = try fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            let directoryURL = appSupportURL.appendingPathComponent("com.usama.TabVault", isDirectory: true)
-            
-            if !fileManager.fileExists(atPath: directoryURL.path) {
-                try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
-            }
-            
-            let databaseURL = directoryURL.appendingPathComponent("tabvault.sqlite")
-            dbPool = try DatabasePool(path: databaseURL.path)
-            
-            try migrator.migrate(dbPool)
+            try self.init(directoryURL: appSupportURL.appendingPathComponent("com.usama.TabVault", isDirectory: true))
         } catch {
             // Fatal error is the standard approach here, as the app fundamentally cannot function without its local database.
             fatalError("Failed to initialize database: \(error)")
         }
+    }
+
+    init(directoryURL: URL) throws {
+        try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
+        dbPool = try DatabasePool(path: directoryURL.appendingPathComponent("tabvault.sqlite").path)
+        try backUpBeforeUpgrade(in: directoryURL)
+        try migrator.migrate(dbPool)
+    }
+
+    /// Copies an existing vault to its own file before a schema change, so an upgrade can never cost the user their links.
+    /// If the copy fails, this throws and the upgrade does not run.
+    private func backUpBeforeUpgrade(in directoryURL: URL) throws {
+        let applied = try dbPool.read { try migrator.appliedIdentifiers($0) }
+        guard !applied.isEmpty, let next = migrator.migrations.first(where: { !applied.contains($0) }) else { return }
+
+        let backupURL = directoryURL.appendingPathComponent("tabvault-before-\(next).sqlite")
+        guard !FileManager.default.fileExists(atPath: backupURL.path) else { return }
+
+        // Copy to a temporary name first: a file with the final name is always a complete backup.
+        let partialURL = backupURL.appendingPathExtension("partial")
+        try? FileManager.default.removeItem(at: partialURL)
+        let backup = try DatabaseQueue(path: partialURL.path)
+        try dbPool.backup(to: backup)
+        try backup.close()
+        try FileManager.default.moveItem(at: partialURL, to: backupURL)
     }
     
     func renameWorkspace(id: Int64, newName: String) throws {
@@ -54,6 +70,16 @@ class DatabaseManager {
             }
             
             try db.execute(sql: "INSERT INTO workspace (name) VALUES (?)", arguments: ["Unsorted"])
+        }
+        
+        // Only adds columns. Existing links keep all their data and their current order.
+        migrator.registerMigration("v2") { db in
+            try db.alter(table: "tab") { t in
+                t.add(column: "sortOrder", .integer).notNull().defaults(to: 0)
+                t.add(column: "isArchived", .boolean).notNull().defaults(to: false)
+                t.add(column: "customTitle", .text)
+            }
+            try db.execute(sql: "UPDATE tab SET sortOrder = id")
         }
         
         return migrator

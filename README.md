@@ -15,7 +15,11 @@ It allows you to instantly "park" your active browser tab into custom workspaces
 ## ✨ Key Features
 - **Cross-Browser Intelligence:** Seamlessly detects and extracts URLs & titles from Safari, Google Chrome, and Brave Browser.
 - **Global Hotkey (`⌘⌥V`):** Press `⌘⌥V` from anywhere on your Mac to instantly pop open the vault.
-- **Right-Click Context Menu:** Right-click any parked tab row to instantly **Copy Link** or **Copy Title** to your clipboard.
+- **Three-Dot Menu:** Every link has a `⋯` menu (also on right-click) to open it in another installed browser, edit its title, move it to the top, copy its link or title, archive it, or delete it.
+- **Your Own Titles:** Rename any link. The original page title is kept, so you can go back to it, and search finds both.
+- **Archive:** Move links you don't need right now into an "Archived" section in the same workspace. **Resume all** skips them.
+- **Your Own Order:** Drag links by the handle on the left to put them in priority order.
+- **Safe Deleting:** Deleting a link or workspace always asks first.
 - **1-Click Markdown Export:** Export your entire vault as a formatted Markdown backup (`TabVault_Backup_<timestamp>.md`) straight to your Desktop with 1 click.
 - **Real-Time Search:** Search across all workspaces and parked tabs by title or URL instantly.
 - **Duplicate Prevention:** Intelligently detects duplicate tabs when parking and highlights existing entries.
@@ -31,9 +35,9 @@ It allows you to instantly "park" your active browser tab into custom workspaces
 1. **Launch the App:** Open Tab Vault. You will see a small Bookmark icon appear in your Mac's top Menu Bar.
 2. **Pop the Vault:** While browsing the web, press **`⌘⌥V`** (Command + Option + V) to instantly open the vault menu.
 3. **Create a Workspace:** Type a category name (e.g., "LeetCode", "Reading List", "Project X") and press Enter to create a new Workspace.
-4. **Park a Tab:** Click **"Park Active Tab Here"** under your desired workspace. The app will securely save the link and title.
-5. **Copy Links / Titles:** Right-click any parked tab row to open the context menu and select **"Copy Link"** or **"Copy Title"**.
-6. **Resume Tabs:** Whenever you are ready to pick up where you left off, open the vault and click **"Re-open"** or **"Resume All"**.
+4. **Park a Tab:** Click **"Park this tab"** on your desired workspace. The app will securely save the link and title.
+5. **Organize Links:** Click `⋯` on a link to edit its title, archive it, copy it, delete it, or open it in another browser. Drag the handle on the left to reorder.
+6. **Resume Tabs:** Whenever you are ready to pick up where you left off, open the vault and click **"Re-open"** or **"Resume all"**.
 7. **Export Backup:** Click the export icon (`📤`) in the top bar to save a Markdown backup file to your Desktop.
 
 ## 🛠️ How to Build (For Developers)

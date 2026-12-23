@@ -31,13 +31,17 @@ To fetch the current URL and Title from a browser, the app uses Apple Events (Ap
 
 ### 3.4 Data Persistence & Migration
 The `DatabaseManager` manages a local SQLite database (`tabvault.sqlite`) in the user's Application Support directory using GRDB `DatabasePool`.
-- **Tables:** `workspace` (ID, Name, Created At) and `parked_tab` (ID, WorkspaceID, URL, Title, Browser, Status, Created At).
-- **Schema Migrations:** Database migrations safely evolve the SQLite schema (e.g. adding browser provenance tracking and status flags).
+- **Tables:** `workspace` (ID, Name, Created At) and `tab` (ID, WorkspaceID, URL, Title, Browser, Status, Created At, Last Visited At, Sort Order, Is Archived, Custom Title).
+- **Schema Migrations:** Migrations only add to the schema. `v2` adds `sortOrder`, `isArchived` and `customTitle`, and keeps the existing order of links.
+- **Backup Before Upgrade:** Before a migration changes an existing vault, `DatabaseManager` copies it to `tabvault-before-<migration>.sqlite` in the same folder. If the copy fails, the migration does not run.
 - **Cascading Constraints:** Foreign key constraints ensure that deleting a workspace automatically deletes its associated tabs.
 
-### 3.5 Right-Click Context Menu & Clipboard Integration
+### 3.5 Link Menu, Ordering & Clipboard Integration
 To provide fast link manipulation without re-opening tabs:
-- **SwiftUI `.contextMenu`:** Attached to `TabRowView` to present native macOS contextual menus on right-click.
+- **One menu, two ways in:** `TabRowView` shows the same items from its `⋯` button and on right-click.
+- **Open in another browser:** `Browser.installed` checks a list of known browsers, because macOS also reports non-browsers as able to open web links. Links open through `NSWorkspace`, so no extra automation permission is needed.
+- **Ordering:** `ReorderableTabList` handles dragging and saves positions to `sortOrder`. It is off during a search, when only part of the list is visible.
+- **Delete confirmation:** `ConfirmDialog` is drawn inside the popover, because a separate alert window would make the popover close.
 - **NSPasteboard:** Interfacing directly with `NSPasteboard.general` to clear contents and copy plain-text string values for **Copy Link** (`tab.url`) and **Copy Title** (`tab.title`).
 
 ### 3.6 1-Click Markdown Export Engine
@@ -48,7 +52,7 @@ Tab Vault provides seamless backup and portability via an automated Markdown gen
 ### 3.7 Real-Time Search & Filtering
 `VaultViewModel` exposes a reactive `searchText` published property:
 - **Dynamic ViewModel Filtering:** `filteredWorkspaces` dynamically filters workspaces and nested tabs matching query strings against titles and URLs using `localizedCaseInsensitiveContains`.
-- **Disclosure Group Integration:** Empty workspaces during search are automatically hidden, and matching tabs are displayed in real-time.
+- **Sections open during search:** Workspaces without matches are hidden, and the rest open along with their archives, so every match is visible.
 
 ### 3.8 Intelligent Duplicate Prevention & Highlighting
 To prevent database clutter from accidental duplicate tab parking:
